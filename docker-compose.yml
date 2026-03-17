@@ -1,0 +1,12 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: mysql-container
+    restart: always
+    environment:
+      MYSQL_DATABASE: UserApi
+      MYSQL_ROOT_PASSWORD: 231299
+      MYSQL_USER: user
+      MYSQL_PASSWORD: 231299
+    ports:
+      - "3306:3306"
