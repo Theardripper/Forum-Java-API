@@ -5,6 +5,8 @@ import capstone.user_api.entity.User;
 import capstone.user_api.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -39,5 +41,28 @@ public class UserService {
 
     public Optional<User> findById(Long id) {
         return userRepository.findById(id);
+    }
+
+    public User update(Long id, @Valid UserRequestDTO data) {
+
+        if (!userRepository.existsById(id)) {
+            throw  new RuntimeException("User not found");
+        }
+
+        User userUpdated = userRepository.findById(id).get();
+        userUpdated.setLogin(data.getLogin());
+
+        return userRepository.save(userUpdated);
+    }
+
+    public User delete(Long id) {
+        if (!userRepository.existsById(id)) {
+            throw  new RuntimeException("User not found");
+        }
+
+        User userDeleted = userRepository.findById(id).get();
+        userRepository.deleteById(id);
+
+        return userRepository.save(userDeleted);
     }
 }
