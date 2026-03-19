@@ -3,8 +3,12 @@ package capstone.user_api.services;
 import capstone.user_api.dto.UserRequestDTO;
 import capstone.user_api.entity.User;
 import capstone.user_api.repository.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.Optional;
 
 @Service
 public class UserService {
@@ -27,5 +31,13 @@ public class UserService {
         newUser.setPassword(passwordEncoder.encode(dto.getPassword()));
 
         return userRepository.save(newUser);
+    }
+
+    public Page<User> findAll(Pageable pageable) {
+        return userRepository.findAll(pageable);
+    }
+
+    public Optional<User> findById(Long id) {
+        return userRepository.findById(id);
     }
 }
