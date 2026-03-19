@@ -6,6 +6,7 @@ import capstone.user_api.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import jakarta.validation.Valid;
+import org.springframework.core.ReactiveAdapterRegistry;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -44,20 +45,19 @@ public class UserService {
     }
 
     public User update(Long id, @Valid UserRequestDTO data) {
-
-        if (!userRepository.existsById(id)) {
-            throw  new RuntimeException("User not found");
-        }
-
-        User userUpdated = userRepository.findById(id).get();
+        User userUpdated = userRepository.findById(id).orElseThrow(() -> new RuntimeException("404 User not found"));
         userUpdated.setLogin(data.getLogin());
+
+        if (userRepository.existsByLogin(data.getLogin()) && !userUpdated.getLogin().equals(data.getLogin())) {
+            throw new RuntimeException("409 User early exists");
+        }
 
         return userRepository.save(userUpdated);
     }
 
     public User delete(Long id) {
         if (!userRepository.existsById(id)) {
-            throw  new RuntimeException("User not found");
+            throw  new RuntimeException("404 User not found");
         }
 
         User userDeleted = userRepository.findById(id).get();
