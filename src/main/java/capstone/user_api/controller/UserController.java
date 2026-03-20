@@ -38,5 +38,27 @@ public class UserController {
         return service.findById(id)
                 .map(user -> ResponseEntity.ok(new UserResponseDTO(user)))
                 .orElse(ResponseEntity.notFound().build());
+}
+
+    @PutMapping("/{id}")
+    public ResponseEntity<?> update(@PathVariable Long id, @RequestBody @Valid UserRequestDTO data) {
+        try{
+            User userUpdated = service.update(id, data);
+            return ResponseEntity.ok(new UserResponseDTO(userUpdated));
+        }catch(Exception e){
+            if(e.getMessage().equals("404 User not found")) return ResponseEntity.notFound().build();
+            if(e.getMessage().equals("409 User early exist")) return ResponseEntity.status(HttpStatus.CONFLICT).build();
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> delete(@PathVariable Long id) {
+        try{
+            service.delete(id);
+            return ResponseEntity.noContent().build();//Will return 204 error
+        }catch(Exception e){
+            return ResponseEntity.notFound().build();//Will return 404 error
+        }
     }
 }
