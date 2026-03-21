@@ -19,7 +19,7 @@ cache:
 build:
   stage: build
   script:
-    - gradle clean build -x test
+    - ./gradlew clean build -x test
   artifacts:
     paths:
       - build/
@@ -31,7 +31,7 @@ build:
 test:
   stage: test
   script:
-    - gradle test
+    - ./gradlew test
   artifacts:
     when: always
     paths:
@@ -47,8 +47,8 @@ test:
 coverage:
   stage: coverage
   script:
-    - gradle jacocoTestReport
-    - gradle jacocoTestCoverageVerification
+    - ./gradlew jacocoTestReport
+    - ./gradlew  jacocoTestCoverageVerification
   coverage: '/Total.*?([0-9]{1,3})%/'
   artifacts:
     when: always
