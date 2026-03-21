@@ -19,6 +19,7 @@ cache:
 build:
   stage: build
   script:
+    - chmod +x gradlew
     - ./gradlew clean build -x test
   artifacts:
     paths:
@@ -31,6 +32,7 @@ build:
 test:
   stage: test
   script:
+    - chmod +x gradlew
     - ./gradlew test
   artifacts:
     when: always
@@ -47,6 +49,7 @@ test:
 coverage:
   stage: coverage
   script:
+    - chmod +x gradlew
     - ./gradlew jacocoTestReport
     - ./gradlew  jacocoTestCoverageVerification
   coverage: '/Total.*?([0-9]{1,3})%/'
