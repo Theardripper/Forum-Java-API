@@ -24,10 +24,7 @@ build:
     paths:
       - build/
     expire_in: 1 hour
-  only:
-    - main
-    - develop
-    - merge_requests
+
 
 # STEP 2 - TEST
 
@@ -43,10 +40,7 @@ test:
     reports:
       junit: build/test-results/test/TEST-*.xml
     expire_in: 1 hour
-  only:
-    - main
-    - develop
-    - merge_requests
+
 
 # STEP 3 - COVERAGE
 
@@ -67,7 +61,3 @@ coverage:
         path: build/reports/jacoco/test/jacocoTestReport.xml
     expire_in: 1 hour
   allow_failure: false
-  only:
-    - main
-    - develop
-    - merge_requests
