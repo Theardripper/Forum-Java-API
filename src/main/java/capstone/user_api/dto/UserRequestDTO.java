@@ -18,4 +18,12 @@ public class UserRequestDTO {
 
     @NotBlank(message = "Password is mandatory")
     private String password;
+
+    public record LoginDTO(
+            @NotBlank String login,
+            @NotBlank String password
+    ) {}
+
+    // Para retornar o token
+    public record TokenResponseDTO(String token) {}
 }
