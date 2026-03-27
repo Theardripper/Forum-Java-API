@@ -8,6 +8,7 @@ import capstone.user_api.entity.User;
 import capstone.user_api.entity.UserRole;
 import capstone.user_api.infra.security.TokenService;
 import capstone.user_api.repository.UserRepository;
+import capstone.user_api.services.UserService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -25,19 +26,19 @@ import java.time.LocalDateTime;
 public class AuthController {
 
 
-    private final UserRepository userRepository;
+    private final UserService userService;
     private final TokenService tokenService;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    public AuthController(UserRepository userRepository, TokenService tokenService) {
-        this.userRepository = userRepository;
+    public AuthController(UserService userService, TokenService tokenService) {
+        this.userService = userService;
         this.tokenService = tokenService;
     }
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody @Valid LoginRequestDTO data) {
 
-        var user = userRepository.findByEmail(data.getEmail());
+        var user = userService.findByEmail(data.getEmail());
 
         if (user.isEmpty() || !passwordEncoder.matches(data.getPassword(), user.get().getPassword())) {
             return ResponseEntity.status(401).build();
@@ -50,21 +51,8 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<UserResponseDTO> register(@RequestBody @Valid RegisterRequestDTO data) {
+        User user = userService.create(data);
 
-        if (userRepository.existsByEmail(data.getEmail())) {
-            return ResponseEntity.status(409).build();
-        }
-
-        User user = User.builder()
-                .name(data.getUsername())
-                .email(data.getEmail())
-                .password(passwordEncoder.encode(data.getPassword()))
-                .role(UserRole.USER)
-                .createdAt(LocalDateTime.now())
-                .build();
-
-        userRepository.save(user);
-
-        return ResponseEntity.status(201).body(UserResponseDTO.from(user));
+        return ResponseEntity.status(HttpStatus.CREATED).body(UserResponseDTO.from(user));
     }
 }

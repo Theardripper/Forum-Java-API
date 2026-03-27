@@ -51,6 +51,10 @@ public class UserService {
         return userRepository.findById(id);
     }
 
+    public Optional<User> findByEmail(String email) {
+        return userRepository.findByEmail(email);
+    }
+
     // only admin
     public User update(Long id, UpdateUserRequestDTO data) {
 
