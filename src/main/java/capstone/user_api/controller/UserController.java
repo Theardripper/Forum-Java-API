@@ -53,7 +53,7 @@ public class UserController {
             user.setEmail(data.getEmail());
         }
 
-        User updated = service.save(user);
+        User updated = service.update(user);
 
         return ResponseEntity.ok(UserResponseDTO.from(updated));
     }
@@ -66,19 +66,13 @@ public class UserController {
                 .orElse(ResponseEntity.notFound().build());
 }
 
-// DESATIVADO QUANDO TIVER SEPARAÇÃO CLARA de ADMIN
+    @PutMapping("/{id}")
+    public ResponseEntity<UserResponseDTO> update(@PathVariable Long id, @RequestBody @Valid UpdateUserRequestDTO data) {
 
-//    @PutMapping("/{id}")
-//    public ResponseEntity<?> update(@PathVariable Long id, @RequestBody @Valid UserRequestDTO data) {
-//        try{
-//            User userUpdated = service.update(id, data);
-//            return ResponseEntity.ok(new UserResponseDTO(userUpdated));
-//        }catch(Exception e){
-//            if(e.getMessage().equals("404 User not found")) return ResponseEntity.notFound().build();
-//            if(e.getMessage().equals("409 User early exist")) return ResponseEntity.status(HttpStatus.CONFLICT).build();
-//            return ResponseEntity.badRequest().build();
-//        }
-//    }
+        User updated = service.update(id, data);
+
+        return ResponseEntity.ok(UserResponseDTO.from(updated));
+    }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<?> delete(@PathVariable Long id) {

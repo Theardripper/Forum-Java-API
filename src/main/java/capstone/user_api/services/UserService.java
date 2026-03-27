@@ -1,7 +1,10 @@
 package capstone.user_api.services;
 
+import capstone.user_api.dto.request.RegisterRequestDTO;
+import capstone.user_api.dto.request.UpdateUserRequestDTO;
 import capstone.user_api.dto.request.UserRequestDTO;
 import capstone.user_api.entity.User;
+import capstone.user_api.entity.UserRole;
 import capstone.user_api.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -9,6 +12,7 @@ import jakarta.validation.Valid;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 @Service
@@ -21,18 +25,23 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
-    public User save(UserRequestDTO dto) {
-        if (userRepository.existsByLogin(dto.getLogin())) {
-            throw new RuntimeException("Conflict: Login already exists");
+    public User create(RegisterRequestDTO dto) {
+
+        if (userRepository.existsByEmail(dto.getEmail())) {
+            throw new RuntimeException("Email already exists");
         }
 
-        User newUser = new User();
-        newUser.setLogin(dto.getLogin());
-        newUser.setName(dto.getName());
-        newUser.setPassword(passwordEncoder.encode(dto.getPassword()));
+        User user = User.builder()
+                .name(dto.getUsername())
+                .email(dto.getEmail())
+                .password(passwordEncoder.encode(dto.getPassword()))
+                .role(UserRole.USER)
+                .createdAt(LocalDateTime.now())
+                .build();
 
-        return userRepository.save(newUser);
+        return userRepository.save(user);
     }
+
 
     public Page<User> findAll(Pageable pageable) {
         return userRepository.findAll(pageable);
@@ -42,25 +51,39 @@ public class UserService {
         return userRepository.findById(id);
     }
 
-    public User update(Long id, @Valid UserRequestDTO data) {
-        User userUpdated = userRepository.findById(id).orElseThrow(() -> new RuntimeException("404 User not found"));
-        userUpdated.setLogin(data.getLogin());
+    // only admin
+    public User update(Long id, UpdateUserRequestDTO data) {
 
-        if (userRepository.existsByLogin(data.getLogin()) && !userUpdated.getLogin().equals(data.getLogin())) {
-            throw new RuntimeException("409 User early exists");
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (data.getUsername() != null) {
+            user.setName(data.getUsername());
         }
 
-        return userRepository.save(userUpdated);
+        if (data.getEmail() != null) {
+            if (userRepository.existsByEmail(data.getEmail()) && !user.getEmail().equals(data.getEmail())) {
+                throw new RuntimeException("Email already in use");
+            }
+
+            user.setEmail(data.getEmail());
+        }
+
+        return userRepository.save(user);
     }
 
-    public User delete(Long id) {
+    // user logged in
+    public User update(User user) {
+        return userRepository.save(user);
+    }
+
+
+
+    public void delete(Long id) {
         if (!userRepository.existsById(id)) {
             throw  new RuntimeException("404 User not found");
         }
 
-        User userDeleted = userRepository.findById(id).get();
         userRepository.deleteById(id);
-
-        return userRepository.save(userDeleted);
     }
 }
