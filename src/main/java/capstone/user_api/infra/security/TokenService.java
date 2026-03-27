@@ -27,7 +27,7 @@ public class TokenService {
    public String generateToken(User user) {
        return Jwts.builder()
                .issuer("user-api")
-               .subject(user.getLogin())
+               .subject(user.getEmail())
                .claim("id", user.getId())
                .claim("name", user.getName())
                .expiration(Date.from(Instant.now().plusSeconds(3600)))

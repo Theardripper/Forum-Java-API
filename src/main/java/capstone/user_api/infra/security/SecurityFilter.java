@@ -6,11 +6,13 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.List;
 
 @Component
 public class SecurityFilter extends OncePerRequestFilter {
@@ -30,20 +32,26 @@ public class SecurityFilter extends OncePerRequestFilter {
         String token = recoverToken(request);
 
         if (token != null) {
-            String login = tokenService.validateToken(token);
+            String email = tokenService.validateToken(token);
 
-            if (login == null) {
+            if (email == null) {
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 return;
             }
 
-            var user = userRepository.findByLogin(login);
+            var userOptional = userRepository.findByEmail(email);
 
-            if (user.isPresent()) {
+            if (userOptional.isPresent()) {
+                var user = userOptional.get();
+
+                var authorities = List.of(
+                        new SimpleGrantedAuthority("ROLE_" + user.getRole().name())
+                );
+
                 var authentication = new UsernamePasswordAuthenticationToken(
-                        user.get(),
+                        user,
                         null,
-                        null //prox update colocar os roles aqui galera
+                        authorities
                 );
 
                 SecurityContextHolder.getContext().setAuthentication(authentication);
