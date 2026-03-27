@@ -1,7 +1,9 @@
 package capstone.user_api.services;
 
+import capstone.user_api.dto.request.RegisterRequestDTO;
 import capstone.user_api.dto.request.UserRequestDTO;
 import capstone.user_api.entity.User;
+import capstone.user_api.entity.UserRole;
 import capstone.user_api.repository.UserRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -29,42 +31,51 @@ class UserServiceTest {
     private UserService userService;
 
     @Test
-    @DisplayName("Must register a user successfully when the login is unique")
-    void MustRegisterUserSuccessfully() {
+    @DisplayName("Must register a user successfully when email is unique")
+    void mustRegisterUserSuccessfully() {
 
-        UserRequestDTO request = new UserRequestDTO("Luiz Eduardo", "luiz_dev", "password123");
-        User userSalvo = User.builder()
-                .id(1L)
-                .name(request.getName())
-                .login(request.getLogin())
-                .password("encrypted-password")
-                .build();
+        RegisterRequestDTO request = new RegisterRequestDTO();
+        request.setUsername("Luiz Eduardo");
+        request.setEmail("luiz@email.com");
+        request.setPassword("password123");
 
-        when(userRepository.existsByLogin(request.getLogin())).thenReturn(false);
-        when(userRepository.save(any(User.class))).thenReturn(userSalvo);
+        when(userRepository.existsByEmail(request.getEmail())).thenReturn(false);
+        when(passwordEncoder.encode(any())).thenReturn("encrypted-password");
 
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> {
+            User u = invocation.getArgument(0);
+            u.setId(1L);
+            return u;
+        });
 
-        User result = userService.save(request);
+        User result = userService.create(request);
 
         assertThat(result).isNotNull();
-        assertThat(result.getLogin()).isEqualTo(request.getLogin());
+        assertThat(result.getEmail()).isEqualTo(request.getEmail());
+        assertThat(result.getName()).isEqualTo(request.getUsername());
         assertThat(result.getId()).isEqualTo(1L);
+        assertThat(result.getRole()).isEqualTo(UserRole.USER);
 
         verify(userRepository, times(1)).save(any(User.class));
+        verify(passwordEncoder, times(1)).encode(request.getPassword());
     }
 
     @Test
-    @DisplayName("Should throw exception when login already exists\n")
-    void MustThrowExceptionWhenLoginExists() {
-        UserRequestDTO request = new UserRequestDTO("Eduardo Silva", "edu_dev", "123");
+    @DisplayName("Should throw exception when email already exists")
+    void mustThrowExceptionWhenEmailExists() {
 
-        when(userRepository.existsByLogin(request.getLogin())).thenReturn(true);
+        RegisterRequestDTO request = new RegisterRequestDTO();
+        request.setUsername("Eduardo Silva");
+        request.setEmail("edu@email.com");
+        request.setPassword("123");
 
-        assertThatThrownBy(() -> userService.save(request))
+        when(userRepository.existsByEmail(request.getEmail())).thenReturn(true);
+
+        assertThatThrownBy(() -> userService.create(request))
                 .isInstanceOf(RuntimeException.class)
-                .hasMessageContaining("Conflict: Login already exists");
+                .hasMessageContaining("Email already exists");
 
-        verify(passwordEncoder, never()).encode(anyString());
+        verify(passwordEncoder, never()).encode(any());
         verify(userRepository, never()).save(any(User.class));
     }
 }
