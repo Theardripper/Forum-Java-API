@@ -1,15 +1,18 @@
 package capstone.user_api.infra.security;
 
 import capstone.user_api.entity.User;
-import com.auth0.jwt.JWT;
-import com.auth0.jwt.algorithms.Algorithm;
-import com.auth0.jwt.exceptions.JWTCreationException;
+
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import javax.crypto.SecretKey;
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
+import java.util.Date;
 
 @Service
 public class TokenService {
@@ -17,22 +20,34 @@ public class TokenService {
     @Value("${api.security.token.secret}")
     private String secret;
 
-    public String generateToken(User user) {
-        try {
-            Algorithm algorithm = Algorithm.HMAC256(secret);
-            return JWT.create()
-                    .withIssuer("user-api")
-                    .withSubject(user.getLogin())
-                    .withClaim("id", user.getId())
-                    .withClaim("name", user.getName())
-                    .withExpiresAt(genExpirationDate())
-                    .sign(algorithm);
-        } catch (JWTCreationException exception) {
-            throw new RuntimeException("Erro ao gerar token JWT", exception);
-        }
-    }
+   private SecretKey getKey() {
+       return Keys.hmacShaKeyFor(secret.getBytes());
+   }
 
-    private Instant genExpirationDate() {
-        return LocalDateTime.now().plusHours(1).toInstant(ZoneOffset.of("-03:00"));
-    }
+   public String generateToken(User user) {
+       return Jwts.builder()
+               .issuer("user-api")
+               .subject(user.getLogin())
+               .claim("id", user.getId())
+               .claim("name", user.getName())
+               .expiration(Date.from(Instant.now().plusSeconds(3600)))
+               .signWith(getKey())
+               .compact();
+   }
+
+   public String validateToken(String token) {
+       try {
+           Claims claims = Jwts.parser()
+                   .verifyWith(getKey())
+                   .build()
+                   .parseSignedClaims(token)
+                   .getPayload();
+
+           return claims.getSubject();
+
+       } catch (JwtException e) {
+           return null;
+       }
+   }
+
 }
