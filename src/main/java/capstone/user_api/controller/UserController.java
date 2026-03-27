@@ -1,8 +1,9 @@
 package capstone.user_api.controller;
 
+import capstone.user_api.dto.request.UserRequestDTO;
+import capstone.user_api.dto.response.UserResponseDTO;
 import capstone.user_api.entity.User;
 import capstone.user_api.services.UserService;
-import capstone.user_api.dto.*;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

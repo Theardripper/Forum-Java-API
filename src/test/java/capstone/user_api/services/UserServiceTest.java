@@ -1,7 +1,6 @@
 package capstone.user_api.services;
 
-import capstone.user_api.dto.UserRequestDTO;
-import capstone.user_api.dto.UserResponseDTO;
+import capstone.user_api.dto.request.UserRequestDTO;
 import capstone.user_api.entity.User;
 import capstone.user_api.repository.UserRepository;
 import org.junit.jupiter.api.DisplayName;

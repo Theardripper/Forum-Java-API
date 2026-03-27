@@ -1,13 +1,11 @@
 package capstone.user_api.services;
 
-import capstone.user_api.dto.UserRequestDTO;
+import capstone.user_api.dto.request.UserRequestDTO;
 import capstone.user_api.entity.User;
 import capstone.user_api.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import jakarta.validation.Valid;
-import org.springframework.core.ReactiveAdapterRegistry;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 

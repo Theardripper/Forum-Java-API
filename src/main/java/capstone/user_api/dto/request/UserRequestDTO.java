@@ -1,4 +1,4 @@
-package capstone.user_api.dto;
+package capstone.user_api.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;

@@ -1,6 +1,6 @@
 package capstone.user_api.controller;
 
-import capstone.user_api.dto.UserRequestDTO;
+import capstone.user_api.dto.request.UserRequestDTO;
 import capstone.user_api.infra.security.TokenService;
 import capstone.user_api.repository.UserRepository;
 import jakarta.validation.Valid;
