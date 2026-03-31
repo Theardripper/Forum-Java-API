@@ -5,6 +5,7 @@ import capstone.user_api.dto.request.UserRequestDTO;
 import capstone.user_api.dto.response.UserResponseDTO;
 import capstone.user_api.entity.User;
 import capstone.user_api.services.UserService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/users")
+@SecurityRequirement(name = "bearerAuth")
 public class UserController {
 
     private final UserService service;
