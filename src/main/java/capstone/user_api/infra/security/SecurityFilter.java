@@ -1,18 +1,18 @@
 package capstone.user_api.infra.security;
 
 import capstone.user_api.repository.UserRepository;
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.List;
 
 @Component
 public class SecurityFilter extends OncePerRequestFilter {
@@ -32,33 +32,39 @@ public class SecurityFilter extends OncePerRequestFilter {
         String token = recoverToken(request);
 
         if (token != null) {
-            String email = tokenService.validateToken(token);
+            try {
+                String email = tokenService.validateToken(token);
 
-            if (email == null) {
-                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                var userOptional = userRepository.findByEmail(email);
+
+                if (userOptional.isPresent()) {
+                    var user = userOptional.get();
+
+                    var authentication = new UsernamePasswordAuthenticationToken(
+                            user,
+                            null,
+                            user.getAuthorities()
+                    );
+
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                }
+            } catch (ExpiredJwtException e) {
+                handleAuthenticationError(response, "Token JWT expirado.");
                 return;
-            }
-
-            var userOptional = userRepository.findByEmail(email);
-
-            if (userOptional.isPresent()) {
-                var user = userOptional.get();
-
-                var authorities = List.of(
-                        new SimpleGrantedAuthority("ROLE_" + user.getRole().name())
-                );
-
-                var authentication = new UsernamePasswordAuthenticationToken(
-                        user,
-                        null,
-                        authorities
-                );
-
-                SecurityContextHolder.getContext().setAuthentication(authentication);
+            } catch (JwtException e) {
+                handleAuthenticationError(response, "Token JWT malformado ou inválido.");
+                return;
             }
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private void handleAuthenticationError(HttpServletResponse response, String message) throws IOException {
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        response.setContentType("application/json");
+        response.setCharacterEncoding("UTF-8");
+        response.getWriter().write("{\"message\": \"" + message + "\"}");
     }
 
     private String recoverToken(HttpServletRequest request) {

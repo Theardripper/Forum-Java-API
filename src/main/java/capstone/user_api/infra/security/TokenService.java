@@ -36,18 +36,13 @@ public class TokenService {
    }
 
    public String validateToken(String token) {
-       try {
-           Claims claims = Jwts.parser()
-                   .verifyWith(getKey())
-                   .build()
-                   .parseSignedClaims(token)
-                   .getPayload();
+       Claims claims = Jwts.parser()
+               .verifyWith(getKey())
+               .build()
+               .parseSignedClaims(token)
+               .getPayload();
 
-           return claims.getSubject();
-
-       } catch (JwtException e) {
-           return null;
-       }
+       return claims.getSubject();
    }
 
 }
