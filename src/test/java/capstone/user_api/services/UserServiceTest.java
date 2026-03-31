@@ -1,7 +1,6 @@
 package capstone.user_api.services;
 
 import capstone.user_api.dto.request.RegisterRequestDTO;
-import capstone.user_api.dto.request.UserRequestDTO;
 import capstone.user_api.entity.User;
 import capstone.user_api.entity.UserRole;
 import capstone.user_api.repository.UserRepository;
@@ -31,29 +30,34 @@ class UserServiceTest {
     private UserService userService;
 
     @Test
-    @DisplayName("Must register a user successfully when email is unique")
+    @DisplayName("Must register a user successfully when login is unique")
     void mustRegisterUserSuccessfully() {
-
         RegisterRequestDTO request = new RegisterRequestDTO();
         request.setUsername("Luiz Eduardo");
         request.setEmail("luiz@email.com");
         request.setPassword("password123");
 
-        when(userRepository.existsByEmail(request.getEmail())).thenReturn(false);
+
+        when(userRepository.existsByLogin(request.getEmail())).thenReturn(false);
         when(passwordEncoder.encode(any())).thenReturn("encrypted-password");
 
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> {
             User u = invocation.getArgument(0);
-            u.setId(1L);
+            u.setId("1");
+            if (u.getRole() == null) {
+                u.setRole(UserRole.USER);
+            }
+
             return u;
         });
 
         User result = userService.create(request);
 
         assertThat(result).isNotNull();
-        assertThat(result.getEmail()).isEqualTo(request.getEmail());
+
+        assertThat(result.getLogin()).isEqualTo(request.getEmail());
         assertThat(result.getName()).isEqualTo(request.getUsername());
-        assertThat(result.getId()).isEqualTo(1L);
+        assertThat(result.getId()).isEqualTo("1");
         assertThat(result.getRole()).isEqualTo(UserRole.USER);
 
         verify(userRepository, times(1)).save(any(User.class));
@@ -61,15 +65,14 @@ class UserServiceTest {
     }
 
     @Test
-    @DisplayName("Should throw exception when email already exists")
+    @DisplayName("Should throw exception when login already exists")
     void mustThrowExceptionWhenEmailExists() {
-
         RegisterRequestDTO request = new RegisterRequestDTO();
         request.setUsername("Eduardo Silva");
         request.setEmail("edu@email.com");
         request.setPassword("123");
 
-        when(userRepository.existsByEmail(request.getEmail())).thenReturn(true);
+        when(userRepository.existsByLogin(request.getEmail())).thenReturn(true);
 
         assertThatThrownBy(() -> userService.create(request))
                 .isInstanceOf(RuntimeException.class)

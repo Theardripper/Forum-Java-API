@@ -36,11 +36,10 @@ public class UserControllerTest {
 
     private User mockUser() {
         return User.builder()
-                .id(1L)
+                .id("1")
                 .name("Test User")
-                .email("test@email.com")
+                .login("test@email.com")
                 .role(UserRole.USER)
-                .createdAt(LocalDateTime.now())
                 .build();
     }
 
@@ -66,9 +65,9 @@ public class UserControllerTest {
     void findUserByIdSuccess() {
         User user = mockUser();
 
-        when(userService.findById(1L)).thenReturn(Optional.of(user));
+        when(userService.findById("1")).thenReturn(Optional.of(user));
 
-        ResponseEntity<UserResponseDTO> response = userController.findById(1L);
+        ResponseEntity<UserResponseDTO> response = userController.findById("1");
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isNotNull();
@@ -78,10 +77,10 @@ public class UserControllerTest {
     @Test
     @DisplayName("Should return 404 when user does not exist")
     void findUserByIdNotFound() {
-        when(userService.findById(1L)).thenReturn(Optional.empty());
+        when(userService.findById("1")).thenReturn(Optional.empty());
 
         ResponseEntity<UserResponseDTO> response =
-                userController.findById(1L);
+                userController.findById("1");
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
     }
