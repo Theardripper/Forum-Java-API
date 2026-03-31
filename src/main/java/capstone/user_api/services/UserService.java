@@ -42,7 +42,7 @@ public class UserService {
     // create for UUID
     public User create(RegisterRequestDTO dto) {
         if (userRepository.existsByLogin(dto.getEmail())) {
-            throw new RuntimeException("Login already exists");
+            throw new RuntimeException("Email already exists");
         }
 
         User user = User.builder()
