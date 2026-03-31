@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/auth")
 public class AuthController {
 
-
     private final UserService userService;
     private final TokenService tokenService;
     private final PasswordEncoder passwordEncoder;
@@ -33,22 +32,13 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody @Valid LoginRequestDTO data) {
-
-        var user = userService.findByEmail(data.getEmail());
+        var user = userService.findByLogin(data.getEmail()); // search for login
 
         if (user.isEmpty() || !passwordEncoder.matches(data.getPassword(), user.get().getPassword())) {
             return ResponseEntity.status(401).build();
         }
 
         String token = tokenService.generateToken(user.get());
-
         return ResponseEntity.ok().body(token);
-    }
-
-    @PostMapping("/register")
-    public ResponseEntity<UserResponseDTO> register(@RequestBody @Valid RegisterRequestDTO data) {
-        User user = userService.create(data);
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(UserResponseDTO.from(user));
     }
 }

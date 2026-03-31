@@ -1,8 +1,6 @@
 package capstone.user_api.infra.security;
 
 import capstone.user_api.entity.User;
-
-
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -20,34 +18,33 @@ public class TokenService {
     @Value("${api.security.token.secret}")
     private String secret;
 
-   private SecretKey getKey() {
-       return Keys.hmacShaKeyFor(secret.getBytes());
-   }
+    private SecretKey getKey() {
+        return Keys.hmacShaKeyFor(secret.getBytes());
+    }
 
-   public String generateToken(User user) {
-       return Jwts.builder()
-               .issuer("user-api")
-               .subject(user.getEmail())
-               .claim("id", user.getId())
-               .claim("name", user.getName())
-               .expiration(Date.from(Instant.now().plusSeconds(3600)))
-               .signWith(getKey())
-               .compact();
-   }
+    public String generateToken(User user) {
+        return Jwts.builder()
+                .issuer("user-api")
+                .subject(user.getLogin())
+                .claim("id", user.getId())
+                .claim("name", user.getName())
+                .expiration(Date.from(Instant.now().plusSeconds(3600)))
+                .signWith(getKey())
+                .compact();
+    }
 
-   public String validateToken(String token) {
-       try {
-           Claims claims = Jwts.parser()
-                   .verifyWith(getKey())
-                   .build()
-                   .parseSignedClaims(token)
-                   .getPayload();
+    public String validateToken(String token) {
+        try {
+            Claims claims = Jwts.parser()
+                    .verifyWith(getKey())
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload();
 
-           return claims.getSubject();
+            return claims.getSubject();
 
-       } catch (JwtException e) {
-           return null;
-       }
-   }
-
+        } catch (JwtException e) {
+            return null;
+        }
+    }
 }

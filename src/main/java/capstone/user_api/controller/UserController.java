@@ -1,7 +1,6 @@
 package capstone.user_api.controller;
 
 import capstone.user_api.dto.request.UpdateUserRequestDTO;
-import capstone.user_api.dto.request.UserRequestDTO;
 import capstone.user_api.dto.response.UserResponseDTO;
 import capstone.user_api.entity.User;
 import capstone.user_api.services.UserService;
@@ -10,7 +9,6 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -26,7 +24,6 @@ public class UserController {
         this.service = service;
     }
 
-
     @GetMapping
     public ResponseEntity<Page<UserResponseDTO>> list(@PageableDefault(size = 10) Pageable pageable) {
         Page<UserResponseDTO> page = service.findAll(pageable).map(UserResponseDTO::from);
@@ -36,7 +33,6 @@ public class UserController {
     @GetMapping("/me")
     public ResponseEntity<UserResponseDTO> me(Authentication authentication) {
         User user = (User) authentication.getPrincipal();
-
         return ResponseEntity.ok(UserResponseDTO.from(user));
     }
 
@@ -52,34 +48,30 @@ public class UserController {
         }
 
         if (data.getEmail() != null) {
-            user.setEmail(data.getEmail());
+            user.setLogin(data.getEmail());
         }
 
         User updated = service.update(user);
-
         return ResponseEntity.ok(UserResponseDTO.from(updated));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<UserResponseDTO> findById(@PathVariable Long id) {
+    public ResponseEntity<UserResponseDTO> findById(@PathVariable String id) {
         return service.findById(id)
                 .map(UserResponseDTO::from)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
-}
+    }
 
     @PutMapping("/{id}")
-    public ResponseEntity<UserResponseDTO> update(@PathVariable Long id, @RequestBody @Valid UpdateUserRequestDTO data) {
-
+    public ResponseEntity<UserResponseDTO> update(@PathVariable String id, @RequestBody @Valid UpdateUserRequestDTO data) {
         User updated = service.update(id, data);
-
         return ResponseEntity.ok(UserResponseDTO.from(updated));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> delete(@PathVariable Long id) {
-            service.delete(id);
-            return ResponseEntity.noContent().build();//Will return 204 error
-
+    public ResponseEntity<?> delete(@PathVariable String id) {
+        service.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }
