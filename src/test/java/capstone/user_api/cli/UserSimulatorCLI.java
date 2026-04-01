@@ -32,7 +32,7 @@ public class UserSimulatorCLI {
         try {
             // (POST /auth/register)
             String registerJson = String.format(
-                    "{\"username\":\"%s\", \"email\":\"%s\", \"password\":\"%s\"}",
+                    "{\"username\":\"%s\", \"login\":\"%s\", \"password\":\"%s\"}",
                     username, login, password
             );
 
@@ -47,7 +47,7 @@ public class UserSimulatorCLI {
             if (registerResponse.statusCode() == 201) {
                 System.out.println("[OK] Users " + index + " registred with sucess in legacy database.");
 
-                String loginJson = String.format("{\"email\":\"%s\", \"password\":\"%s\"}", login, password);
+                String loginJson = String.format("{\"login\":\"%s\", \"password\":\"%s\"}", login, password);
 
                 HttpRequest loginRequest = HttpRequest.newBuilder()
                         .uri(URI.create(BASE_URL + "/login"))

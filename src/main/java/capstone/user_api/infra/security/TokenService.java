@@ -44,7 +44,7 @@ public class TokenService {
 
             return claims.getSubject();
 
-        } catch (JwtException e) {
+        } catch (JwtException | IllegalArgumentException e) {
             return null;
         }
     }
