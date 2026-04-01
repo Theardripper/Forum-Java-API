@@ -32,7 +32,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody @Valid LoginRequestDTO data) {
-        var user = userService.findByLogin(data.getEmail()); // search for login
+        var user = userService.findByLogin(data.getLogin()); // search for login
 
         if (user.isEmpty() || !passwordEncoder.matches(data.getPassword(), user.get().getPassword())) {
             return ResponseEntity.status(401).build();
@@ -41,4 +41,12 @@ public class AuthController {
         String token = tokenService.generateToken(user.get());
         return ResponseEntity.ok().body(token);
     }
+
+    @PostMapping("/register")
+    public ResponseEntity<UserResponseDTO> register(@RequestBody @Valid RegisterRequestDTO data) {
+        User user = userService.create(data);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(UserResponseDTO.from(user));
+    }
+
 }

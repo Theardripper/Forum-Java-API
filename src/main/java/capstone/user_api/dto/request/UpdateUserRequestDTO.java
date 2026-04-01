@@ -11,5 +11,5 @@ public class UpdateUserRequestDTO {
     private String username;
 
     @Email(message = "Invalid email format")
-    private String email;
+    private String login;
 }

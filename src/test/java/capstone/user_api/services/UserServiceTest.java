@@ -34,11 +34,11 @@ class UserServiceTest {
     void mustRegisterUserSuccessfully() {
         RegisterRequestDTO request = new RegisterRequestDTO();
         request.setUsername("Luiz Eduardo");
-        request.setEmail("luiz@email.com");
+        request.setLogin("luiz@email.com");
         request.setPassword("password123");
 
 
-        when(userRepository.existsByLogin(request.getEmail())).thenReturn(false);
+        when(userRepository.existsByLogin(request.getLogin())).thenReturn(false);
         when(passwordEncoder.encode(any())).thenReturn("encrypted-password");
 
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> {
@@ -55,7 +55,7 @@ class UserServiceTest {
 
         assertThat(result).isNotNull();
 
-        assertThat(result.getLogin()).isEqualTo(request.getEmail());
+        assertThat(result.getLogin()).isEqualTo(request.getLogin());
         assertThat(result.getName()).isEqualTo(request.getUsername());
         assertThat(result.getId()).isEqualTo("1");
         assertThat(result.getRole()).isEqualTo(UserRole.USER);
@@ -69,10 +69,10 @@ class UserServiceTest {
     void mustThrowExceptionWhenEmailExists() {
         RegisterRequestDTO request = new RegisterRequestDTO();
         request.setUsername("Eduardo Silva");
-        request.setEmail("edu@email.com");
+        request.setLogin("edu@email.com");
         request.setPassword("123");
 
-        when(userRepository.existsByLogin(request.getEmail())).thenReturn(true);
+        when(userRepository.existsByLogin(request.getLogin())).thenReturn(true);
 
         assertThatThrownBy(() -> userService.create(request))
                 .isInstanceOf(RuntimeException.class)

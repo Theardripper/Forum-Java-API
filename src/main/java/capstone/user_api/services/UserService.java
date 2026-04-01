@@ -41,15 +41,16 @@ public class UserService {
 
     // create for UUID
     public User create(RegisterRequestDTO dto) {
-        if (userRepository.existsByLogin(dto.getEmail())) {
+        if (userRepository.existsByLogin(dto.getLogin())) {
             throw new RuntimeException("Email already exists");
         }
 
         User user = User.builder()
                 .id(UUID.randomUUID().toString())
                 .name(dto.getUsername())
-                .login(dto.getEmail())
+                .login(dto.getLogin())
                 .password(passwordEncoder.encode(dto.getPassword()))
+                .active(true)
                 .role(UserRole.USER)
                 .build();
 
@@ -65,12 +66,12 @@ public class UserService {
             user.setName(data.getUsername());
         }
 
-        if (data.getEmail() != null) {
+        if (data.getLogin() != null) {
             // see if the login alredy exists
-            if (userRepository.existsByLogin(data.getEmail()) && !user.getLogin().equals(data.getEmail())) {
+            if (userRepository.existsByLogin(data.getLogin()) && !user.getLogin().equals(data.getLogin())) {
                 throw new RuntimeException("Login already in use");
             }
-            user.setLogin(data.getEmail());
+            user.setLogin(data.getLogin());
         }
 
         return userRepository.save(user);

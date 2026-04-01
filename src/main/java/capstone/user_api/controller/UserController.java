@@ -47,8 +47,8 @@ public class UserController {
             user.setName(data.getUsername());
         }
 
-        if (data.getEmail() != null) {
-            user.setLogin(data.getEmail());
+        if (data.getLogin() != null) {
+            user.setLogin(data.getLogin());
         }
 
         User updated = service.update(user);

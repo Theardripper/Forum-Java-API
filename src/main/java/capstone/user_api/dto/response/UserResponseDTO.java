@@ -10,14 +10,12 @@ public class UserResponseDTO {
     private String id;
     private String username;
     private String login;
-    private String role;
 
     public static UserResponseDTO from(User user){
         return UserResponseDTO.builder()
                 .id(user.getId())
                 .username(user.getName())
                 .login(user.getLogin())
-                .role(user.getRole() != null ? user.getRole().name() : "USER")
                 .build();
     }
 }

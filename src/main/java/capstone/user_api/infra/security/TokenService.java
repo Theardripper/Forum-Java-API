@@ -28,6 +28,7 @@ public class TokenService {
                 .subject(user.getLogin())
                 .claim("id", user.getId())
                 .claim("name", user.getName())
+                .claim("role", user.getRole().name())
                 .expiration(Date.from(Instant.now().plusSeconds(3600)))
                 .signWith(getKey())
                 .compact();
