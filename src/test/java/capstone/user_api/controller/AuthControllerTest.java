@@ -2,6 +2,7 @@ package capstone.user_api.controller;
 
 import capstone.user_api.dto.request.LoginRequestDTO;
 import capstone.user_api.dto.request.RegisterRequestDTO;
+import capstone.user_api.dto.response.LoginResponseDTO;
 import capstone.user_api.dto.response.UserResponseDTO;
 import capstone.user_api.entity.User;
 import capstone.user_api.entity.UserRole;
@@ -59,7 +60,8 @@ class AuthControllerTest {
         ResponseEntity<?> response = authController.login(mockLoginRequest("teste@email.com", "senha123"));
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).isEqualTo("token");
+        assertThat(response.getBody()).isInstanceOf(LoginResponseDTO.class);
+        assertThat(((LoginResponseDTO) response.getBody()).getToken()).isEqualTo("token");
     }
 
     @Test
