@@ -5,6 +5,21 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
+/**
+ * DTO for user registration requests.
+ * <p>
+ * Carries the data needed to create a new user account
+ * via {@code POST /auth/register}.
+ * </p>
+ *
+ * <p>After registration, the following defaults are applied by the service layer:</p>
+ * <ul>
+ *   <li>{@code id}: generated as a UUID</li>
+ *   <li>{@code role}: set to {@code USER}</li>
+ *   <li>{@code active}: set to {@code true}</li>
+ *   <li>{@code password}: encoded with BCrypt before persisting</li>
+ * </ul>
+ */
 @Data
 public class RegisterRequestDTO {
 

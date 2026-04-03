@@ -4,6 +4,13 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
+/**
+ * DTO for user login requests.
+ * <p>
+ *     Carries the credentials needed to authenticate a user
+ *     via {@code POST /auth/login}
+ * </p>
+ */
 @Data
 public class LoginRequestDTO {
 
