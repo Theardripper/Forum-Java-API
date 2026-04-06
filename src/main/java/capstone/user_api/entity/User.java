@@ -2,86 +2,77 @@ package capstone.user_api.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
 
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
-
-import java.time.LocalDateTime;
-import java.util.Collection;
-import java.util.List;
-
-
+/**
+ * Entity representing a user in the system.
+ * <p>
+ * Maps to the {@code users} table in the database, which is shared
+ * with the legacy UsersCLI application.
+ * </p>
+ */
 @Entity
 @Table(name = "users")
 @Getter
 @Setter
-@AllArgsConstructor
 @NoArgsConstructor
+@AllArgsConstructor
 @Builder
-public class User implements UserDetails {
+public class User {
 
-    // OBSERVAÇÃO = QUEM FOR MEXER NO CLI SE PRECISAR MODIFICAR PODE MODIFICAR, SE NAO, DEIXA COMO ESTA
+    /**
+     * Unique identifier of the user.
+     * Generated as a UUID string by the application layer.
+     * Maximum length of 36 characters to fit the UUID format.
+     *
+     * @see java.util.UUID
+     */
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(length = 36)
+    private String id;
 
-    @Column(nullable = false)
+    /**
+     * Full name of the user.
+     * Cannot be null. Maximum length of 200 characters.
+     */
+    @Column(nullable = false, length = 200)
     private String name;
 
-    @Column(nullable = false, unique = true)
-    private String email;
+    /**
+     * Unique login identifier for the user, typically an email address.
+     * Cannot be null and must be unique across al users.
+     * Maximum length of 40 caractheres.
+     */
+    @Column(nullable = false, unique = true, length = 40)
+    private String login;
 
-    @Column(nullable = false)
+    /**
+     * Hashed password of the user.
+     * Stored as a BCrypt hash. Never stored or returned as plain text.
+     * Maximum length of 100 characters.
+     */
+    @Column(nullable = false, length = 100)
     private String password;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    @Builder.Default
-    private UserRole role = UserRole.USER;
-
+    /**
+     * Indicates whether the user account is active.
+     * Inactive users cannot authenticate.
+     * Defaults to {@code true} on creation.
+     */
     @Column(nullable = false)
-    @Builder.Default
-    private Boolean active = true;
+    private Boolean active;
 
-    @CreationTimestamp
-    @Column(name = "created_at", updatable = false)
-    private LocalDateTime createdAt;
+    /**
+     * Role assigned to the user, defining their access level.
+     * Stored as a string in the database.
+     * Defaults to {@link UserRole#USER} on creation.
+     *
+     * @see UserRole
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private UserRole role;
 
-    @UpdateTimestamp
-    @Column(name = "updated_at")
-    private LocalDateTime updatedAt;
 
-    @Override
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
-    }
 
-    @Override
-    public String getUsername() {
-        return email;
-    }
-
-    @Override
-    public boolean isAccountNonExpired() {
-        return true;
-    }
-
-    @Override
-    public boolean isAccountNonLocked() {
-        return true;
-    }
-
-    @Override
-    public boolean isCredentialsNonExpired() {
-        return true;
-    }
-
-    @Override
-    public boolean isEnabled() {
-        return active;
-    }
 
 }

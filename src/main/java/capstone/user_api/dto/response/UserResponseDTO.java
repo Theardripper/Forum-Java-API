@@ -4,26 +4,36 @@ import capstone.user_api.entity.User;
 import lombok.Builder;
 import lombok.Data;
 
-import java.time.LocalDateTime;
-
+/**
+ * DTO representing the user data returned in API responses.
+ * <p>
+ * Acts as a filter between the {@link User} entity and the API consumer,
+ * exposing only safe, non-sensitive fields. Sensitive data such as
+ * {@code password}, {@code active}, and {@code role} are intentionally omitted.
+ * </p>
+ *
+ * <p>Used as the response body for:</p>
+ * <ul>
+ *   <li>{@code POST /auth/register}</li>
+ *   <li>{@code GET /users}</li>
+ *   <li>{@code GET /users/me}</li>
+ *   <li>{@code GET /users/{id}}</li>
+ *   <li>{@code PUT /users/me}</li>
+ *   <li>{@code PUT /users/{id}}</li>
+ * </ul>
+ */
 @Data
 @Builder
 public class UserResponseDTO {
-
-    private Long id;
+    private String id;
     private String username;
-    private String email;
-    private String role;
-    private LocalDateTime createdAt;
+    private String login;
 
     public static UserResponseDTO from(User user){
         return UserResponseDTO.builder()
                 .id(user.getId())
                 .username(user.getName())
-                .email(user.getEmail())
-                .role(user.getRole().name())
-                .createdAt(user.getCreatedAt())
+                .login(user.getLogin())
                 .build();
     }
-
 }
