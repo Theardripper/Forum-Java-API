@@ -4,9 +4,7 @@ services:
     container_name: mysql-container
     restart: always
     environment:
-      MYSQL_DATABASE: UserApi
+      MYSQL_DATABASE: sd3
       MYSQL_ROOT_PASSWORD: 231299
-      MYSQL_USER: user
-      MYSQL_PASSWORD: 231299
     ports:
-      - "3306:3306"
+      - "3307:3306"
