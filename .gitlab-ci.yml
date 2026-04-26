@@ -70,16 +70,8 @@ coverage:
 
   migrate:
     stage: migrate
-    image: python:3.12-slim
     rules:
-      - if: '$CI_COMMIT_BRANCH == "development"'
-    before_script:
-      - pip install mysql-connector-python pymongo python-dotenv
-    script:
-      - echo "Running MySQL to MongoDB migration..."
-      - python migration/migrate.py
-      - echo "Running integration tests..."
-      - python migration/integration_tests.py
+      - if: '$CI_COMMIT_BRANCH == "phase-3"'
     variables:
       MYSQL_HOST: $MYSQL_HOST
       MYSQL_PORT: $MYSQL_PORT
@@ -88,6 +80,12 @@ coverage:
       MYSQL_DATABASE: $MYSQL_DATABASE
       MONGO_URI: $MONGO_URI
       MONGO_DATABASE: $MONGO_DATABASE
+    script:
+      - chmod +x gradlew
+      - echo "Running MySQL to MongoDB migration..."
+      - ./gradlew :migration:run --args="--migrate"
+      - echo "Running integration tests..."
+      - ./gradlew :migration:run --args="--test"
     artifacts:
       when: always
       paths:
