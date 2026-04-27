@@ -4,6 +4,7 @@ stages:
   - build
   - test
   - coverage
+  - migrate
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
@@ -64,3 +65,30 @@ coverage:
         path: build/reports/jacoco/test/jacocoTestReport.xml
     expire_in: 1 hour
   allow_failure: false
+
+ # STEP 4 - MIGRATE
+
+  migrate:
+    stage: migrate
+    rules:
+      - if: '$CI_COMMIT_BRANCH == "development"'
+    variables:
+      MYSQL_HOST: $MYSQL_HOST
+      MYSQL_PORT: $MYSQL_PORT
+      MYSQL_USER: $MYSQL_USER
+      MYSQL_PASSWORD: $MYSQL_PASSWORD
+      MYSQL_DATABASE: $MYSQL_DATABASE
+      MONGO_URI: $MONGO_URI
+      MONGO_DATABASE: $MONGO_DATABASE
+    script:
+      - chmod +x gradlew
+      - echo "Running MySQL to MongoDB migration..."
+      - ./gradlew :migration:run --args="--migrate"
+      - echo "Running integration tests..."
+      - ./gradlew :migration:run --args="--test"
+    artifacts:
+      when: always
+      paths:
+        - migration/reports/
+      expire_in: 1 week
+    allow_failure: false
