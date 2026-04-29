@@ -2,6 +2,7 @@ package capstone.user_api.repository;
 
 import capstone.user_api.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
@@ -14,7 +15,7 @@ import java.util.Optional;
  * </p>
  */
 @Repository
-public interface UserRepository extends JpaRepository<User, String> {
+public interface UserRepository extends MongoRepository<User, String> {
 
     /**
      *Checks whether a user with the given login already exists in the database.
