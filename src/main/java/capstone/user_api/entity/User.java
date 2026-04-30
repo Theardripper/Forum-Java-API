@@ -1,12 +1,12 @@
 package capstone.user_api.entity;
 
-import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.annotation.Id;
 
 /**
  * Entity representing a user in the system.
@@ -15,7 +15,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
  * with the legacy UsersCLI application.
  * </p>
  */
-@Document(collection = "user")
+@Document(collection = "users")
 @Getter
 @Setter
 @NoArgsConstructor
