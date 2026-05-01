@@ -1,7 +1,12 @@
 package capstone.user_api.entity;
 
-import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.*;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.annotation.Id;
 
 /**
  * Entity representing a user in the system.
@@ -10,8 +15,7 @@ import lombok.*;
  * with the legacy UsersCLI application.
  * </p>
  */
-@Entity
-@Table(name = "users")
+@Document(collection = "users")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -27,14 +31,14 @@ public class User {
      * @see java.util.UUID
      */
     @Id
-    @Column(length = 36)
     private String id;
 
     /**
      * Full name of the user.
      * Cannot be null. Maximum length of 200 characters.
      */
-    @Column(nullable = false, length = 200)
+    @NotBlank(message = "O nome não pode ser nulo ou vazio")
+    @Size(max = 200, message = "O nome deve ter no máximo 200 caracteres")
     private String name;
 
     /**
@@ -42,7 +46,9 @@ public class User {
      * Cannot be null and must be unique across al users.
      * Maximum length of 40 caractheres.
      */
-    @Column(nullable = false, unique = true, length = 40)
+    @Indexed(unique = true) // Único no Atlas
+    @NotBlank(message = "O login é obrigatório")
+    @Size(max = 40, message = "O login deve ter no máximo 40 caracteres")
     private String login;
 
     /**
@@ -50,7 +56,8 @@ public class User {
      * Stored as a BCrypt hash. Never stored or returned as plain text.
      * Maximum length of 100 characters.
      */
-    @Column(nullable = false, length = 100)
+    @NotBlank(message = "A senha é obrigatória")
+    @Size(max = 100)
     private String password;
 
     /**
@@ -58,7 +65,7 @@ public class User {
      * Inactive users cannot authenticate.
      * Defaults to {@code true} on creation.
      */
-    @Column(nullable = false)
+    @NotNull(message = "O status ativo é obrigatório")
     private Boolean active;
 
     /**
@@ -68,8 +75,7 @@ public class User {
      *
      * @see UserRole
      */
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @NotNull(message = "O papel (role) é obrigatório")
     private UserRole role;
 
 
