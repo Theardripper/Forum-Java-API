@@ -6,7 +6,8 @@
   "variable": [
     { "key": "base_url", "value": "http://localhost:8080" },
     { "key": "token", "value": "" },
-    { "key": "user_id", "value": "" }
+    { "key": "user_id", "value": "" },
+    { "key": "test_email", "value": "" }
   ],
   "item": [
     {
@@ -16,6 +17,14 @@
           "name": "Register",
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set('test_email', 'postman_' + Date.now() + '@test.com');"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
                 "exec": [
@@ -23,7 +32,7 @@
                   "var json = pm.response.json();",
                   "pm.collectionVariables.set('user_id', json.id);",
                   "pm.test('Has id', () => pm.expect(json.id).to.not.be.empty);",
-                  "pm.test('Has login', () => pm.expect(json.login).to.eql('postman@test.com'));"
+                  "pm.test('Has login', () => pm.expect(json.login).to.eql(pm.collectionVariables.get('test_email')));"
                 ]
               }
             }
@@ -34,7 +43,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"Postman User\",\n  \"login\": \"postman@test.com\",\n  \"password\": \"123456\"\n}"
+              "raw": "{\n  \"username\": \"Postman User\",\n  \"login\": \"{{test_email}}\",\n  \"password\": \"123456\"\n}"
             }
           }
         },
@@ -81,7 +90,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"login\": \"postman@test.com\",\n  \"password\": \"123456\"\n}"
+              "raw": "{\n  \"login\": \"{{test_email}}\",\n  \"password\": \"123456\"\n}"
             }
           }
         },
@@ -103,7 +112,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"login\": \"postman@test.com\",\n  \"password\": \"wrongpass\"\n}"
+              "raw": "{\n  \"login\": \"{{test_email}}\",\n  \"password\": \"wrongpass\"\n}"
             }
           }
         },
@@ -166,7 +175,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Has login', () => {",
                   "  var json = pm.response.json();",
-                  "  pm.expect(json.login).to.eql('postman@test.com');",
+                  "  pm.expect(json.login).to.eql(pm.collectionVariables.get('test_email'));",
                   "});"
                 ]
               }
