@@ -5,6 +5,7 @@ import capstone.user_api.entity.UserRole;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.sql.*;
@@ -15,6 +16,7 @@ import java.util.List;
  * Reads all users from the legacy MySQL database.
  */
 @Component
+@ConditionalOnProperty(name = "migration.enabled", havingValue = "true", matchIfMissing = true)
 public class MySQLUserReader {
 
     private static final Logger log = LoggerFactory.getLogger(MySQLUserReader.class);

@@ -153,8 +153,8 @@ class UserMigrationRunnerTest {
         runner.run(emptyArgs());
 
         // verifica que algum warn foi chamado — sem verificar args exatos
-        verify(migrationLog, atLeastOnce()).warn(anyString(), (Object[]) any());
-        verify(migrationLog, atLeastOnce()).failure(anyString(), (Object[]) any());
+        verify(migrationLog, atLeastOnce()).warn(anyString(), any(), any());
+        verify(migrationLog, atLeastOnce()).failure(anyString(), any());
     }
 
     @Test
@@ -170,6 +170,7 @@ class UserMigrationRunnerTest {
 
         runner.run(emptyArgs());
 
-        verify(migrationLog, atLeastOnce()).success(anyString(), (Object[]) any());
+        verify(migrationLog, atLeastOnce()).success(anyString());
+
     }
 }
