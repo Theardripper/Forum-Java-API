@@ -1,253 +1,274 @@
 package capstone.user_api.controller;
 
 import capstone.user_api.repository.UserRepository;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.reactive.server.WebTestClient;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-
-@SpringBootTest
-@AutoConfigureMockMvc
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 class UserControllerIntegrationTest {
 
-    @Autowired private MockMvc mockMvc;
+    @Autowired private WebTestClient webTestClient;
     @Autowired private UserRepository userRepository;
-    @Autowired private ObjectMapper objectMapper;
 
     private String token;
     private String userId;
 
+    record LoginResponse(String token) {}
+    record UserResponse(String id, String username, String login) {}
+
     @BeforeEach
-    void setup() throws Exception {
+    void setup() {
         userRepository.deleteAll();
 
-        // registra usuário
-        mockMvc.perform(post("/auth/register")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
+        webTestClient.post().uri("/auth/register")
+                .bodyValue("""
                     {
                         "username": "Pedro",
                         "login": "pedro@test.com",
                         "password": "123456"
                     }
-                """));
+                """)
+                .header("Content-Type", "application/json")
+                .exchange()
+                .expectStatus().isCreated();
 
-        // faz login e pega token
-        var loginResult = mockMvc.perform(post("/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
+        token = webTestClient.post().uri("/auth/login")
+                .bodyValue("""
                     {
                         "login": "pedro@test.com",
                         "password": "123456"
                     }
-                """))
-                .andReturn();
+                """)
+                .header("Content-Type", "application/json")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(LoginResponse.class)
+                .returnResult()
+                .getResponseBody()
+                .token();
 
-        var json = objectMapper.readTree(
-                loginResult.getResponse().getContentAsString());
-        token = json.get("token").asText();
-
-        // pega o id do usuário
-        var meResult = mockMvc.perform(get("/users/me")
-                        .header("Authorization", "Bearer " + token))
-                .andReturn();
-
-        var meJson = objectMapper.readTree(
-                meResult.getResponse().getContentAsString());
-        userId = meJson.get("id").asText();
+        userId = webTestClient.get().uri("/users/me")
+                .header("Authorization", "Bearer " + token)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(UserResponse.class)
+                .returnResult()
+                .getResponseBody()
+                .id();
     }
 
     // ── GET /users ────────────────────────────────────────
 
     @Test
     @DisplayName("List Users - 200 with content")
-    void listUsers_ShouldReturn200() throws Exception {
-        mockMvc.perform(get("/users")
-                        .header("Authorization", "Bearer " + token))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content").isArray());
+    void listUsers_ShouldReturn200() {
+        webTestClient.get().uri("/users")
+                .header("Authorization", "Bearer " + token)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.content").isArray();
     }
 
     @Test
     @DisplayName("List Users - 200 with pagination")
-    void listUsers_ShouldReturn200_WithPagination() throws Exception {
-        mockMvc.perform(get("/users?page=0&size=5")
-                        .header("Authorization", "Bearer " + token))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalElements").value(1));
+    void listUsers_ShouldReturn200_WithPagination() {
+        webTestClient.get().uri("/users?page=0&size=5")
+                .header("Authorization", "Bearer " + token)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.totalElements").isEqualTo(1);
     }
 
     @Test
     @DisplayName("List Users - 200 empty when no users")
-    void listUsers_ShouldReturn200_WhenEmpty() throws Exception {
+    void listUsers_ShouldReturn200_WhenEmpty() {
         userRepository.deleteAll();
 
-        mockMvc.perform(get("/users")
-                        .header("Authorization", "Bearer " + token))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content").isEmpty());
+        webTestClient.get().uri("/users")
+                .header("Authorization", "Bearer " + token)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.content").isEmpty();
     }
 
     // ── GET /users/me ─────────────────────────────────────
 
     @Test
     @DisplayName("Get Me - 200 with correct user")
-    void getMe_ShouldReturn200() throws Exception {
-        mockMvc.perform(get("/users/me")
-                        .header("Authorization", "Bearer " + token))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.login").value("pedro@test.com"));
+    void getMe_ShouldReturn200() {
+        webTestClient.get().uri("/users/me")
+                .header("Authorization", "Bearer " + token)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.login").isEqualTo("pedro@test.com");
     }
 
     @Test
-    @DisplayName("Get Me - 403 without token")
-    void getMe_ShouldReturn403_WithoutToken() throws Exception {
-        mockMvc.perform(get("/users/me"))
-                .andExpect(status().is4xxClientError());
+    @DisplayName("Get Me - 4xx without token")
+    void getMe_ShouldReturn4xx_WithoutToken() {
+        webTestClient.get().uri("/users/me")
+                .exchange()
+                .expectStatus().is4xxClientError();
     }
 
     @Test
-    @DisplayName("Get Me - 403 with invalid token")
-    void getMe_ShouldReturn403_WithInvalidToken() throws Exception {
-        mockMvc.perform(get("/users/me")
-                        .header("Authorization", "Bearer token.invalido.aqui"))
-                .andExpect(status().is4xxClientError());
+    @DisplayName("Get Me - 4xx with invalid token")
+    void getMe_ShouldReturn4xx_WithInvalidToken() {
+        webTestClient.get().uri("/users/me")
+                .header("Authorization", "Bearer token.invalido.aqui")
+                .exchange()
+                .expectStatus().is4xxClientError();
     }
 
     // ── GET /users/{id} ───────────────────────────────────
 
     @Test
     @DisplayName("Get By Id - 200 when found")
-    void getById_ShouldReturn200_WhenFound() throws Exception {
-        mockMvc.perform(get("/users/" + userId)
-                        .header("Authorization", "Bearer " + token))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(userId));
+    void getById_ShouldReturn200_WhenFound() {
+        webTestClient.get().uri("/users/" + userId)
+                .header("Authorization", "Bearer " + token)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.id").isEqualTo(userId);
     }
 
     @Test
     @DisplayName("Get By Id - 404 when not found")
-    void getById_ShouldReturn404_WhenNotFound() throws Exception {
-        mockMvc.perform(get("/users/id-inexistente-000")
-                        .header("Authorization", "Bearer " + token))
-                .andExpect(status().isNotFound());
+    void getById_ShouldReturn404_WhenNotFound() {
+        webTestClient.get().uri("/users/id-inexistente-000")
+                .header("Authorization", "Bearer " + token)
+                .exchange()
+                .expectStatus().isNotFound();
     }
 
     @Test
-    @DisplayName("Get By Id - 403 without token")
-    void getById_ShouldReturn403_WithoutToken() throws Exception {
-        mockMvc.perform(get("/users/" + userId))
-                .andExpect(status().is4xxClientError());
+    @DisplayName("Get By Id - 4xx without token")
+    void getById_ShouldReturn4xx_WithoutToken() {
+        webTestClient.get().uri("/users/" + userId)
+                .exchange()
+                .expectStatus().is4xxClientError();
     }
 
     // ── PUT /users/me ─────────────────────────────────────
 
     @Test
     @DisplayName("Update Me - 200 when valid")
-    void updateMe_ShouldReturn200() throws Exception {
-        mockMvc.perform(put("/users/me")
-                        .header("Authorization", "Bearer " + token)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
+    void updateMe_ShouldReturn200() {
+        webTestClient.put().uri("/users/me")
+                .header("Authorization", "Bearer " + token)
+                .header("Content-Type", "application/json")
+                .bodyValue("""
                     { "username": "Pedro Atualizado" }
-                """))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.username").value("Pedro Atualizado"));
+                """)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.username").isEqualTo("Pedro Atualizado");
     }
 
     @Test
-    @DisplayName("Update Me - 403 without token")
-    void updateMe_ShouldReturn403_WithoutToken() throws Exception {
-        mockMvc.perform(put("/users/me")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
+    @DisplayName("Update Me - 4xx without token")
+    void updateMe_ShouldReturn4xx_WithoutToken() {
+        webTestClient.put().uri("/users/me")
+                .header("Content-Type", "application/json")
+                .bodyValue("""
                     { "username": "Hacker" }
-                """))
-                .andExpect(status().is4xxClientError());
+                """)
+                .exchange()
+                .expectStatus().is4xxClientError();
     }
 
     @Test
     @DisplayName("Update Me - 400 when body is invalid")
-    void updateMe_ShouldReturn400_WhenBodyIsInvalid() throws Exception {
-        mockMvc.perform(put("/users/me")
-                        .header("Authorization", "Bearer " + token)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
+    void updateMe_ShouldReturn400_WhenBodyIsInvalid() {
+        webTestClient.put().uri("/users/me")
+                .header("Authorization", "Bearer " + token)
+                .header("Content-Type", "application/json")
+                .bodyValue("""
                     { "login": "not-an-email" }
-                """))
-                .andExpect(status().isBadRequest());
+                """)
+                .exchange()
+                .expectStatus().isBadRequest();
     }
 
     // ── PUT /users/{id} ───────────────────────────────────
 
     @Test
     @DisplayName("Update By Id - 200 when valid")
-    void updateById_ShouldReturn200() throws Exception {
-        mockMvc.perform(put("/users/" + userId)
-                        .header("Authorization", "Bearer " + token)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
+    void updateById_ShouldReturn200() {
+        webTestClient.put().uri("/users/" + userId)
+                .header("Authorization", "Bearer " + token)
+                .header("Content-Type", "application/json")
+                .bodyValue("""
                     { "username": "Admin Updated" }
-                """))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.username").value("Admin Updated"));
+                """)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.username").isEqualTo("Admin Updated");
     }
 
     @Test
-    @DisplayName("Update By Id - 500 when user not found")
-    void updateById_ShouldFail_WhenNotFound() throws Exception {
-        mockMvc.perform(put("/users/id-inexistente-000")
-                        .header("Authorization", "Bearer " + token)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
+    @DisplayName("Update By Id - 5xx when user not found")
+    void updateById_ShouldFail_WhenNotFound() {
+        webTestClient.put().uri("/users/id-inexistente-000")
+                .header("Authorization", "Bearer " + token)
+                .header("Content-Type", "application/json")
+                .bodyValue("""
                     { "username": "Nobody" }
-                """))
-                .andExpect(status().is5xxServerError());
+                """)
+                .exchange()
+                .expectStatus().is5xxServerError();
     }
 
     @Test
-    @DisplayName("Update By Id - 403 without token")
-    void updateById_ShouldReturn403_WithoutToken() throws Exception {
-        mockMvc.perform(put("/users/" + userId)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
+    @DisplayName("Update By Id - 4xx without token")
+    void updateById_ShouldReturn4xx_WithoutToken() {
+        webTestClient.put().uri("/users/" + userId)
+                .header("Content-Type", "application/json")
+                .bodyValue("""
                     { "username": "Hacker" }
-                """))
-                .andExpect(status().is4xxClientError());
+                """)
+                .exchange()
+                .expectStatus().is4xxClientError();
     }
 
     // ── DELETE /users/{id} ────────────────────────────────
 
     @Test
     @DisplayName("Delete - 204 when found")
-    void delete_ShouldReturn204() throws Exception {
-        mockMvc.perform(delete("/users/" + userId)
-                        .header("Authorization", "Bearer " + token))
-                .andExpect(status().isNoContent());
+    void delete_ShouldReturn204() {
+        webTestClient.delete().uri("/users/" + userId)
+                .header("Authorization", "Bearer " + token)
+                .exchange()
+                .expectStatus().isNoContent();
     }
 
     @Test
-    @DisplayName("Delete - 500 when not found")
-    void delete_ShouldFail_WhenNotFound() throws Exception {
-        mockMvc.perform(delete("/users/id-inexistente-000")
-                        .header("Authorization", "Bearer " + token))
-                .andExpect(status().is5xxServerError());
+    @DisplayName("Delete - 5xx when not found")
+    void delete_ShouldFail_WhenNotFound() {
+        webTestClient.delete().uri("/users/id-inexistente-000")
+                .header("Authorization", "Bearer " + token)
+                .exchange()
+                .expectStatus().is5xxServerError();
     }
 
     @Test
-    @DisplayName("Delete - 403 without token")
-    void delete_ShouldReturn403_WithoutToken() throws Exception {
-        mockMvc.perform(delete("/users/" + userId))
-                .andExpect(status().is4xxClientError());
+    @DisplayName("Delete - 4xx without token")
+    void delete_ShouldReturn4xx_WithoutToken() {
+        webTestClient.delete().uri("/users/" + userId)
+                .exchange()
+                .expectStatus().is4xxClientError();
     }
 }

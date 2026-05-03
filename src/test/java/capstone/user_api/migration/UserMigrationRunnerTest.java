@@ -146,15 +146,15 @@ class UserMigrationRunnerTest {
         when(mysqlReader.readAll()).thenReturn(List.of(user1, user2));
         when(mongoRepository.existsByLogin(any())).thenReturn(false);
         when(mongoRepository.save(any())).thenAnswer(i -> i.getArgument(0));
-        // simula que só 1 chegou no MongoDB
         when(mongoRepository.count()).thenReturn(1L);
         when(mongoRepository.findByLogin("pedro@test.com")).thenReturn(Optional.of(user1));
         when(mongoRepository.findByLogin("miguel@test.com")).thenReturn(Optional.empty());
 
         runner.run(emptyArgs());
 
-        verify(migrationLog, atLeastOnce()).warn(anyString(), any());
-        verify(migrationLog, atLeastOnce()).failure(anyString(), any());
+        // verifica que algum warn foi chamado — sem verificar args exatos
+        verify(migrationLog, atLeastOnce()).warn(anyString(), (Object[]) any());
+        verify(migrationLog, atLeastOnce()).failure(anyString(), (Object[]) any());
     }
 
     @Test
@@ -170,6 +170,6 @@ class UserMigrationRunnerTest {
 
         runner.run(emptyArgs());
 
-        verify(migrationLog, atLeastOnce()).success(anyString(), any());
+        verify(migrationLog, atLeastOnce()).success(anyString(), (Object[]) any());
     }
 }
