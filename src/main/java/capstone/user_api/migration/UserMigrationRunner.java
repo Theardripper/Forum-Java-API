@@ -4,6 +4,7 @@ import capstone.user_api.entity.User;
 import capstone.user_api.repository.UserRepository;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.sql.SQLException;
@@ -23,6 +24,7 @@ import java.util.List;
  *   - Post-migration integrity validation
  */
 @Component
+@ConditionalOnProperty(name = "migration.enabled", havingValue = "true", matchIfMissing = false)
 public class UserMigrationRunner implements ApplicationRunner {
 
     private final MySQLUserReader mysqlReader;

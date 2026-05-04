@@ -46,38 +46,24 @@ dependencies {
 	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.3'
 	runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.3'
 
-
 	// Lombok
 	compileOnly 'org.projectlombok:lombok'
 	annotationProcessor 'org.projectlombok:lombok'
 
+	// MySQL (migration runner)
+	runtimeOnly 'com.mysql:mysql-connector-j'
+
+	// H2 para testes do MySQLUserReader
+	testImplementation 'com.h2database:h2'
+
 	// Testes
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
-	testRuntimeOnly 'de.flapdoodle.embed:de.flapdoodle.embed.mongo.spring31x:4.12.0'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
-	runtimeOnly 'com.mysql:mysql-connector-j'
+	testImplementation 'de.flapdoodle.embed:de.flapdoodle.embed.mongo.spring4x:4.24.0'
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	testImplementation 'org.springframework.boot:spring-boot-starter-webflux'
 }
 
 tasks.named('test') {
