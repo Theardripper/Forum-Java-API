@@ -127,3 +127,8 @@ logic will execute upon startup:
 ```bash
 ./gradlew bootRun
 ```
+
+
+
+To more information acess the wiki:
+https://gitlab.com/groups/jala-university1/cohort-5/PT.CO.CSSD-232.GA.T1.26.M2/SB/projeto-capstone-grupo_3/-/wikis/home
