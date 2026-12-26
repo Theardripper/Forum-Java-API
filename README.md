@@ -28,16 +28,17 @@ Follow these instructions to get a copy of the project up and running on your lo
 
 1.  **Clone the repository:**
     ```bash
-    git clone git@gitlab.com:jala-university1/cohort-5/PT.CO.CSSD-232.GA.T1.26.M2/SB/projeto-capstone-grupo_3/capstone-java-api.git
-
+    https://github.com/Theardripper/Forum-Java-API.git
+    
 2. **Configure Environment Variables:**
    Create a .env file in the root directory (or configure your application.properties) with your local database credentials:
    ```bash
-   MYSQL_URL=jdbc:mysql://localhost:3306/sd3
-   MYSQL_USER=root
-   MYSQL_PASSWORD=your_password
-   JWT_SECRET=8f3k9sdf8s7df98s7df9s8df7s9df8s7df98sdf
-   MONGODB_URI=mongodb+srv://myguelljuan_db_user:12345@cluster0.ulelf5p.mongodb.net/sd3?retryWrites=true&w=majority
+     MYSQL_URL=jdbc:mysql://localhost:3306/sd3
+     MYSQL_USER=root
+     MYSQL_PASSWORD=<your_local_password>
+     JWT_SECRET=<replace_with_strong_random_secret>
+     MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/sd3?retryWrites=true&w=majority
+     
 3.  **Build the project:**
     ```bash
     ./gradlew clean build
@@ -49,7 +50,7 @@ Follow these instructions to get a copy of the project up and running on your lo
 
 The API will be available at http://localhost:8080.
 
-### 🗄Database Schema (Local MySQL)
+### Database Schema (Local MySQL)
 To run the project locally, ensure you have a database named sd3 (or the name you chose in .env) and execute the
 following SQL script to create the necessary tables:
 ```bash
